@@ -1,0 +1,20 @@
+{
+  "name": "copy-helper",
+  "version": "1.0.0",
+  "description": "A Figma plugin that rewrites selected text to match a brand voice you define in YAML.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/20prateeksingh/copy-helper.git"
+  },
+  "keywords": ["figma", "figma-plugin", "copywriting", "brand-voice", "tone-of-voice", "anthropic", "claude"],
+  "scripts": {
+    "build": "tsc && node bundle.js",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "@figma/plugin-typings": "^1.19.3",
+    "js-yaml": "^4.1.1",
+    "typescript": "^5.3.3"
+  }
+}

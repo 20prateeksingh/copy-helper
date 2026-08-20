@@ -1,0 +1,14 @@
+{
+  "name": "Copy Helper",
+  "id": "copy-helper",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://api.anthropic.com"
+    ],
+    "reasoning": "Sends the selected text and your brand guidelines to Anthropic's Messages API to generate rewrites, using an API key you supply. Nothing else is contacted."
+  }
+}

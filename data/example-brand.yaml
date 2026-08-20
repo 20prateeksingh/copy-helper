@@ -1,0 +1,145 @@
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════
+# example-brand.yaml — a WORKED EXAMPLE, and the template for your own.
+#
+# EVERYTHING IN THIS FILE IS INVENTED. "Lumen Notes" is not a real company and these are not real
+# people. It exists so the plugin does something sensible the first time you run it, and so you can
+# see the shape a brand file takes before writing your own.
+#
+# TO USE YOUR OWN BRAND: copy this file to `data/brand.yaml` and edit it. The build prefers
+# `data/brand.yaml` when it exists and falls back to this example when it does not, so your real
+# guidelines never have to overwrite the example and are gitignored by default.
+#
+#     cp data/example-brand.yaml data/brand.yaml
+#     # edit data/brand.yaml
+#     npm run build
+#
+# WHAT THE PLUGIN ACTUALLY READS:
+#   brand.name / brand.description  → the opening line of the system prompt
+#   personas                        → the two ends of the voice-mix slider, by name and description
+#   voice_mix                       → which persona the slider favours, and by how much, at startup
+#   everything else                 → passed to the model verbatim as the brand guidelines
+#
+# So `messaging` and `scenarios` below are free-form. Add, rename or delete those sections as suits
+# your brand; the plugin does not parse their internals. Only `brand`, `personas` and `voice_mix`
+# have a shape the code depends on.
+# ═══════════════════════════════════════════════════════════════════════════════════════════════════
+
+brand:
+  name: "Lumen Notes"
+  description: >
+    A note-taking app for people who want to find things again. Lumen is calm, quick and
+    unopinionated about how you organise; it does the remembering so you do not have to.
+
+# The two ends of the slider, and where it sits when the plugin opens. The weights must name
+# personas defined below. The larger weight becomes the right-hand end of the slider.
+voice_mix:
+  pragmatist: 0.7
+  enthusiast: 0.3
+
+personas:
+  pragmatist:
+    name: "The Pragmatist"
+    description: >
+      Someone who wants the answer and wants to get on with their day. Plain words, short
+      sentences, no throat-clearing. Says what a thing does before saying why it is good.
+    tone_of_voice:
+      core_traits:
+        - id: "plain"
+          label: "Plain"
+          description: >
+            Ordinary words in ordinary order. If a shorter word will do, it does. No metaphors
+            where a noun would be clearer.
+        - id: "specific"
+          label: "Specific"
+          description: >
+            Names the actual thing. "Saved to Inbox" rather than "Saved successfully"; "three
+            notes" rather than "several notes".
+        - id: "unhurried"
+          label: "Unhurried"
+          description: >
+            Never manufactures urgency. No "Act now", no exclamation marks in system copy, no
+            countdowns on anything that is not genuinely time-limited.
+        - id: "honest-about-limits"
+          label: "Honest about limits"
+          description: >
+            States plainly what the product will not do. An explicit "Lumen cannot do X yet" beats
+            a vague promise.
+    avoid:
+      - "Exclamation marks in interface copy."
+      - "\"Simply\", \"just\", \"easily\" — they blame the reader when a step is hard."
+      - "\"Leverage\", \"utilise\", \"seamless\", \"robust\", \"delight\"."
+      - "Rhetorical questions as headings."
+
+  enthusiast:
+    name: "The Enthusiast"
+    description: >
+      Someone who finds the work genuinely interesting and wants you in on it. Warm, curious and
+      a little playful, without ever being cute at the reader's expense.
+    tone_of_voice:
+      core_traits:
+        - id: "warm"
+          label: "Warm"
+          description: >
+            Writes to a person, not a user. Second person, active voice, contractions allowed.
+        - id: "curious"
+          label: "Curious"
+          description: >
+            Frames a feature as something worth poking at rather than something to be sold.
+        - id: "generous"
+          label: "Generous"
+          description: >
+            Gives away the useful detail early instead of holding it back to seem clever.
+        - id: "light"
+          label: "Light"
+          description: >
+            Humour is allowed, but never in an error state and never at the reader's expense.
+    avoid:
+      - "Jokes in error messages or destructive confirmations."
+      - "Emoji in interface copy."
+      - "Hype adjectives — \"revolutionary\", \"game-changing\", \"magical\"."
+
+# ── Free-form from here down. The model reads it; the plugin does not parse it. ────────────────────
+
+messaging:
+  - value: "Find it again"
+    keywords: ["search", "recall", "later"]
+    description: >
+      The core promise. Capture is easy everywhere; retrieval is the hard part and the thing
+      Lumen is actually for.
+    example: >
+      Every note is searchable the moment you save it, including the ones you forgot you wrote.
+  - value: "No filing required"
+    keywords: ["no folders", "unopinionated", "low effort"]
+    description: >
+      Do not ask the reader to maintain a system. Structure is optional and always additive.
+    example: >
+      There are folders if you want them. Nothing breaks if you never make one.
+  - value: "Yours, and portable"
+    keywords: ["export", "plain text", "no lock-in"]
+    description: >
+      Say the concrete thing about data ownership rather than the reassuring abstraction.
+    example: >
+      Export everything as Markdown files whenever you like. No request form, no waiting.
+
+scenarios:
+  empty_state:
+    guidance: >
+      Say what will be here, and give exactly one way to start. Do not apologise for the emptiness
+      and do not explain the whole product.
+    example: "Notes you save will show up here. Try writing one about today."
+  error_message:
+    guidance: >
+      Lead with what happened, then what the reader can do. Never blame them, never guess at a
+      cause you do not know, and never make a joke here.
+    example: "That note did not save — you are offline. It is kept on this device and will sync when you reconnect."
+  destructive_confirmation:
+    guidance: >
+      Name the thing and the number of things. Say whether it can be undone. The button says the
+      verb, not "OK".
+    example: "Delete 12 notes? This cannot be undone."
+  feature_announcement:
+    guidance: >
+      One sentence on what it does, one on why it exists. No superlatives, no roadmap teasing.
+    example: >
+      Search now covers text inside images. It came up constantly for anyone who photographs
+      whiteboards.

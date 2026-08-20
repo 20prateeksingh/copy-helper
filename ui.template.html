@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Copy Helper</title>
+  <style>
+    /* Figma Design Dark Theme */
+    :root {
+      --background: #2c2c2c;
+      --foreground: #f1f4ff;
+      --muted-foreground: rgba(255, 255, 255, 0.8);
+      
+      --card: #2c2c2c; /* Not directly used as background for cards in the Figma output, but keep for consistency */
+      --card-foreground: #f1f4ff;
+      
+      --input: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.1);
+      
+      /* Primary Button */
+      --primary: rgba(255, 255, 255, 0.9);
+      --primary-foreground: rgba(0, 0, 0, 0.9);
+      --primary-hover: #ffffff;
+      
+      /* Secondary Button */
+      --secondary: rgba(255, 255, 255, 0.05);
+      --secondary-border: rgba(255, 255, 255, 0.3);
+      --secondary-foreground: #ffffff;
+      
+      /* Destructive/Clear Button */
+      --destructive: rgba(255, 0, 0, 0.05);
+      --destructive-border: rgba(255, 255, 255, 0.3);
+      --destructive-foreground: #fd9696;
+      
+      --ring: rgba(255, 255, 255, 0.5);
+      
+      --blue-primary: #3b82f6; /* Keeping for slider/accents not explicitly in design */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 24px; /* Updated from 16px */
+      background: var(--background);
+      color: var(--foreground);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .header-content h1 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 24px;
+      margin-bottom: 8px;
+      color: var(--foreground);
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+      line-height: 16px;
+      margin-bottom: 0;
+    }
+
+    .settings-btn {
+      background: none;
+      border: 1px solid transparent;
+      padding: 4px;
+      cursor: pointer;
+      color: var(--foreground);
+      border-radius: 4px;
+      width: auto;
+    }
+
+    .settings-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .settings-btn svg {
+        fill: currentColor;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .input-group {
+      margin-bottom: 24px; /* Updated from 16px */
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 400;
+      margin-bottom: 6px;
+      color: var(--muted-foreground);
+    }
+
+    /* `select` shares the input treatment. Without it the model dropdown rendered as an
+       unstyled native control on a dark sheet -- black-on-black on some platforms. */
+    select {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--input);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      color: var(--foreground);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      height: 36px;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23f1f4ff' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 12px;
+      padding-right: 32px;
+    }
+
+    select option {
+      background: #2c2c2c;
+      color: var(--foreground);
+    }
+
+    input[type="password"], input[type="number"] {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--input);
+      border: 1px solid rgba(255, 255, 255, 0.5); /* Slightly brighter border for inputs per design */
+      color: var(--foreground);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 8px;
+      height: 36px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--foreground);
+    }
+    
+    /* Placeholder styling */
+    ::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    button {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1rem; /* Updated from 0 16px */
+      gap: 0.625rem; /* New property */
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border: none;
+      border-radius: 0.5rem; /* Updated from 8px */
+      font-family: 'Inter', sans-serif; /* New property */
+      font-size: 0.875rem; /* Updated from 14px */
+      font-style: normal; /* New property */
+      font-weight: 400;
+      line-height: 1.25rem; /* New property */
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--secondary-border);
+    }
+
+    button.secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    button.danger {
+      background: rgba(255, 0, 0, 0.05);
+      color: #fd9696; /* Updated from var */
+      border: 1px solid var(--destructive-border);
+    }
+    
+    button.danger:hover {
+      background: rgba(255, 0, 0, 0.1);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      color: var(--muted-foreground);
+      font-size: 13px;
+    }
+
+    .status {
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status.info {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+
+    .status.error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .status.success {
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.2);
+    }
+
+    .text-node {
+      background: rgba(0, 0, 0, 0.20);
+      border: 1px solid var(--border);
+      padding: 0;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .text-node-name {
+      font-size: 11px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      color: var(--muted-foreground);
+    }
+
+    .text-node-content {
+      font-size: 0.875rem; /* 14px */
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.25rem; /* 20px */
+      color: var(--foreground);
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 12px 16px;
+      background: var(--secondary);
+      /* border-radius: 4px; Removed */
+      /* border: 1px solid var(--border); Removed */
+    }
+
+    .suggestion {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .suggestion:last-child {
+        border-bottom: none;
+    }
+
+    .suggestion-text {
+      font-size: 16px;
+      margin-bottom: 16px;
+      color: var(--foreground);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    
+    .suggestion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      cursor: pointer;
+      padding-bottom: 4px;
+      margin-bottom: 4px;
+      user-select: none;
+    }
+
+    .suggestion-title {
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .chevron {
+      transition: transform 0.2s ease;
+      opacity: 0.7;
+      display: flex;
+      align-items: center;
+      color: var(--foreground);
+    }
+
+    .suggestion-header.active .chevron {
+      transform: rotate(180deg);
+    }
+
+    .reasoning {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.4;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      margin-top: 4px;
+      margin-bottom: 12px;
+      display: none;
+      border-left: none;
+      font-style: normal;
+    }
+    
+    .reasoning.open {
+        display: block;
+    }
+
+    .suggestion-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Custom tiny buttons for Shorten/Lengthen */
+    .suggestion-actions button {
+      flex: initial;
+      height: 36px;
+      padding: 0.75rem 1.25rem; /* Updated from 0 12px */
+      font-size: 10px;
+      font-weight: 500;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      width: auto;
+    }
+    
+    /* Apply button specific override to match design (white button) */
+    .suggestion-actions button:last-child {
+        background: rgba(255, 255, 255, 0.9);
+        color: rgba(0, 0, 0, 0.9);
+        border: none;
+        font-weight: 600; /* Changed from 400 to 600 */
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted-foreground);
+      font-size: 13px;
+    }
+
+    .spinner {
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-top: 2px solid var(--foreground);
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 8px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none;
+    }
+    
+    .change-key-link {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      text-align: center;
+      margin-top: 16px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    
+    .change-key-link:hover {
+      color: var(--foreground);
+    }
+
+    /* Modal / Bottom Sheet Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--background);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 16px 16px 0 0;
+      padding: 24px 16px;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.1, 0.7, 0.1, 1);
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+      z-index: 101;
+    }
+
+    .modal-overlay.open .bottom-sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--foreground);
+    }
+
+    .sheet-close {
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      color: var(--foreground);
+      width: auto;
+    }
+
+    .sheet-close:hover {
+      opacity: 0.7;
+    }
+    
+    /* Slider overrides */
+    #persona-left-label, #persona-right-label {
+        color: var(--muted-foreground) !important;
+    }
+    #slider-value-text {
+        color: var(--foreground) !important; /* Changed from blue to white for this theme */
+    }
+    
+    /* Undo button specific */
+    .undo-btn {
+        background: transparent !important;
+        border: 1px solid var(--foreground) !important;
+        color: var(--foreground) !important;
+    }
+    
+    .undo-btn:hover {
+        background: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* Splash Screen */
+    #splash-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--background);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s ease-out;
+    }
+    
+    #splash-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Custom Slider Styling */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+      margin: 10px 0;
+    }
+
+    input[type=range]:focus {
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 8px;
+      cursor: pointer;
+      background: #f1f4ff;
+      border-radius: 6px;
+      border: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #3e8bfe;
+      cursor: pointer;
+      margin-top: -6px; /* (8px track height / 2) - (20px thumb height / 2) = 4 - 10 = -6 */
+      box-shadow: 0 0 2px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <!-- The splash mark. Deliberately generic and drawn as plain rects rather than a wordmark: three
+       lines of text with the middle one changed, which is exactly what this plugin does to a
+       selection. The blue is the same #3e8bfe the voice-mix slider thumb already uses. -->
+  <div id="splash-screen">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0.5" y="0.5" width="43" height="43" rx="11" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)"/>
+        <rect x="11" y="13" width="22" height="3.4" rx="1.7" fill="#f1f4ff" fill-opacity="0.4"/>
+        <rect x="11" y="20.3" width="15" height="3.4" rx="1.7" fill="#3e8bfe"/>
+        <rect x="11" y="27.6" width="19" height="3.4" rx="1.7" fill="#f1f4ff" fill-opacity="0.4"/>
+      </svg>
+      <div>
+        <div style="font-size: 17px; font-weight: 600; line-height: 22px; color: #f1f4ff;">Copy Helper</div>
+        <div style="font-size: 12px; line-height: 16px; color: rgba(255,255,255,0.55);">Brand voice, in Figma</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="header">
+    <div class="header-content">
+      <h1>Copy Helper</h1>
+      <p class="subtitle">AI-powered copy suggestions aligned with your brand voice.</p>
+    </div>
+    <button id="open-settings-btn" class="settings-btn" title="Settings">
+      <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 0 24 24" width="20" fill="#666">
+        <path d="M0 0h24v24H0V0z" fill="none"/>
+        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="status-message" class="status hidden"></div>
+
+  <!-- Auth View: Shown when no API key is present -->
+  <div id="auth-view" class="view">
+    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 12px;">
+      <div class="input-group" style="width: 100%; margin-bottom: 0;">
+        <label for="api-key">Anthropic API Key</label>
+        <input type="password" id="api-key" placeholder="sk-ant-...">
+      </div>
+      <button id="save-key" style="width: 120px; height: 44px; border-radius: 6px; color: #000000; background-color: rgba(255, 255, 255, 0.9); white-space: nowrap; font-weight: 400;">Save API Key</button>
+    </div>
+  </div>
+
+  <!-- Main View: Shown when API key is present -->
+  <div id="main-view" class="view">
+    <!-- Empty State (Visible when nothing selected) -->
+    <div id="empty-state-container" style="position: fixed; bottom: 24px; left: 24px; right: 24px; height: 360px; background: rgba(255,255,255,0.05); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;">
+      <p style="color: rgba(255,255,255,0.8); font-size: 14px; font-weight: 600; text-align: center; width: 172px; line-height: 20px;">
+        Select at least one text layer in Figma to analyze.
+      </p>
+      <div style="height: 1px; background: rgba(255,255,255,0.1); width: 136px;"></div>
+      <p id="min-word-display" style="color: rgba(255,255,255,0.8); font-size: 14px; font-weight: 600; text-align: center; width: 172px; line-height: 20px;">
+        minimum words : 4
+      </p>
+    </div>
+
+    <!-- Active State (Visible when text selected) -->
+    <div id="analyze-actions" class="input-group" style="display: none;">
+      <div style="display: flex; gap: 8px;">
+        <button id="analyze-btn" style="flex: 2;" disabled>Analyze Selected Text</button>
+        <button id="quick-apply-btn" class="secondary" style="flex: 1;" disabled title="Automatically apply the best suggestion">Quick Apply</button>
+      </div>
+    </div>
+
+    <div id="results-container"></div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="bottom-sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">Settings</div>
+        <button class="sheet-close" id="close-settings-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="input-group" id="persona-slider-container" style="display: none; margin-bottom: 24px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; font-weight: 400; color: #cfd4e5;">
+          <span id="persona-left-label">Persona A</span>
+          <span id="persona-right-label">Persona B</span>
+        </div>
+        <input type="range" id="persona-slider" min="0" max="100" step="10" value="70" style="width: 100%; cursor: pointer;">
+        <div style="text-align: center; font-size: 10px; color: rgba(255,255,255,0.8); margin-top: 8px; font-weight: 400;">
+          <span id="slider-value-text"></span>
+        </div>
+      </div>
+
+      <div style="height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 24px;"></div>
+
+      <div class="input-group">
+        <label for="model-select" style="color: rgba(255,255,255,0.8);">Model</label>
+        <!-- Options are injected from the MODELS list in src/ui.ts so the list has one home. -->
+        <select id="model-select"></select>
+        <p style="font-size: 10px; color: rgba(255,255,255,0.8); margin-top: 4px;">Haiku is fastest and cheapest. Try a larger model if your guidelines are subtle.</p>
+      </div>
+
+      <div style="height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 24px;"></div>
+
+      <div class="input-group">
+        <label for="min-word-count" style="color: rgba(255,255,255,0.8);">Minimum Word Count for Analysis</label>
+        <input type="number" id="min-word-count" value="4" min="1">
+        <p style="font-size: 10px; color: rgba(255,255,255,0.8); margin-top: 4px;">Texts shorter than this will be ignored</p>
+      </div>
+
+      <div style="height: 1px; background: rgba(255,255,255,0.1); margin-bottom: 24px;"></div>
+
+      <div class="input-group">
+        <label style="color: rgba(255,255,255,0.8);">Anthropic API Key</label>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0;">
+           <div class="input-group" style="width: 100%; margin-bottom: 4px;">
+             <input type="password" id="api-key-setting-display" value="**********************************************" disabled style="width: 100%; padding: 8px 12px; background: var(--input); border: 1px solid rgba(255, 255, 255, 0.5); color: rgba(255, 255, 255, 0.5); border-radius: 6px; font-size: 14px; font-family: inherit; height: 36px; letter-spacing: 2px;">
+           </div>
+        </div>
+        <p style="font-size: 10px; color: rgba(255,255,255,0.8);">Your key is saved locally</p>
+      </div>
+
+      <div style="margin-top: 40px; display: flex; gap: 16px; justify-content: flex-end;">
+        <button id="clear-key-btn" class="danger">Clear API Key</button>
+        <button id="save-settings-btn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="ui.js"></script>
+</body>
+</html>
